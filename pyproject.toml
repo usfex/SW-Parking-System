@@ -1,0 +1,18 @@
+[project]
+name = "campus-parking-system"
+version = "1.0.0"
+description = "Smart Campus Parking & Permit Management System"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["campus_parking"]
