@@ -1,4 +1,4 @@
-"""Automated acceptance tests. Each ID matches a test case in docs/TEST_PLAN.md."""
+"""Automated acceptance tests. Each ID matches a test case in the test plan."""
 
 import time
 from concurrent.futures import ThreadPoolExecutor

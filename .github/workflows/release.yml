@@ -1,0 +1,26 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest
+      - run: pyinstaller packaging/parking.spec --noconfirm --distpath release
+      - name: Publish SmartCampusParking.exe
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" release/SmartCampusParking.exe
+          --verify-tag
+          --title "Smart Campus Parking $GITHUB_REF_NAME"
+          --notes "Download SmartCampusParking.exe and double-click it. The website opens in your browser. Keep the black window open while you use it. If Windows shows a warning, choose More info, then Run anyway."

@@ -1,10 +1,8 @@
 # Smart Campus Parking & Permit Management System
 
 A website for campus parking: accounts, vehicles, digital permits, live free spaces, gate checks,
-violations and fines. It works on computers and phones. It is Phase 3 of the Software Engineering course project and implements FR1 to FR12 from
-Phase 1 and the design from Phase 2.
-
-![Free spaces with one LED per space](docs/images/website.png)
+violations and fines. It works on computers and phones. This is the Phase 3 code of the Software
+Engineering course project. It implements FR1 to FR12 from Phase 1 and the design from Phase 2.
 
 ## Team
 
@@ -21,13 +19,11 @@ Dr. Lamia Abo Zaid.
 
 ## Open the website
 
-1. Download [`release/SmartCampusParking.zip`](release/SmartCampusParking.zip).
-2. Right-click it and choose **Extract All**.
-3. Open the `SmartCampusParking` folder and double-click `SmartCampusParking.exe`. Keep it in this
-   folder, because it needs the files next to it.
+1. Download [**SmartCampusParking.exe**](https://github.com/RarorPro/SW-Parking-System/releases/latest/download/SmartCampusParking.exe).
+2. Double-click it.
 
 The website opens in Chrome, or in your default browser if Chrome is not installed. Nothing needs to
-be installed. It is ready in about 1 second. The very first start takes a few seconds longer.
+be installed. It takes a few seconds to start.
 
 A small black window opens too. **Keep it open while you use the website, and close it to stop.**
 
@@ -36,18 +32,18 @@ The program is not code-signed, so Windows may show a SmartScreen warning. Choos
 
 ### On a phone
 
-Connect the phone to the same Wi-Fi as the computer. In the `SmartCampusParking` folder, open a
-terminal and run `.\SmartCampusParking.exe --network`. Then open `http://YOUR-PC-ADDRESS:8000` on the
+Connect the phone to the same Wi-Fi as the computer. Open a terminal in
+the folder with the program and run `.\SmartCampusParking.exe --network`. Then open `http://YOUR-PC-ADDRESS:8000` on the
 phone. To find the address, run `ipconfig` and look for **IPv4 Address**. If Windows Firewall asks,
 allow access on private networks. Use this only on a network you trust, because the connection is not
 encrypted.
 
-<img src="docs/images/website-phone.png" alt="The website on a phone" width="260">
-
 ### On the internet
 
-The steps above run the website on your own computer. To give it a public address, see
-[Publish the website](docs/PUBLISH.md).
+The steps above run the website on your own computer. To give it a public address, log in to
+[Render](https://dashboard.render.com) with GitHub, choose **New**, then **Blueprint**, and select this
+repository. Render reads its settings from `render.yaml`. On the free plan, saved data goes back to the
+sample data when the site sleeps or restarts.
 
 ## Demo accounts
 
@@ -105,6 +101,8 @@ data. Start it with `python -m campus_parking`.
 | Check code style | `ruff check .` |
 | Test, then build the `.exe` | `build.bat` |
 
+Pushing a version tag, such as `v1.0.0`, builds the `.exe` on GitHub and publishes it as a release.
+
 ## Project layout
 
 ```
@@ -117,15 +115,7 @@ campus_parking/
   repositories/   Storage interfaces and their SQLite versions
   application.py  Creates the objects and connects them
 tests/            Acceptance, unit, website and desktop tests
-docs/             Refined design, test plan and publishing guide
 packaging/        Recipe for the .exe
-release/          The built .exe that opens the website
 wsgi.py           Entry point for web hosts
 render.yaml       Settings for hosting on Render
 ```
-
-## Documents
-
-- [Refined design](docs/DESIGN.md): MVC, class diagram, SOLID, and what changed since Phase 2
-- [Test plan](docs/TEST_PLAN.md) ([PDF](docs/TEST_PLAN.pdf)): Section 10 acceptance tests and the manual test script
-- [Publish the website](docs/PUBLISH.md): free hosting on Render or PythonAnywhere

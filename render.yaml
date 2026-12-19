@@ -1,4 +1,4 @@
-# Settings for hosting the website on Render. See docs/PUBLISH.md.
+# Settings for hosting the website on Render.
 services:
   - type: web
     name: smart-campus-parking

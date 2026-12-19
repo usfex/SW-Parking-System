@@ -8,4 +8,4 @@ venv/
 build/
 dist/
 *.db
-release/SmartCampusParking/
+release/
