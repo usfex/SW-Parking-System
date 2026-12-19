@@ -1,8 +1,27 @@
 # Publish the website
 
-The website needs a host that can run Python and keep files. GitHub Pages cannot do this. These steps
-use a free [PythonAnywhere](https://www.pythonanywhere.com) account, which gives the site an address
-like `https://YOURNAME.pythonanywhere.com`.
+The website needs a host that can run Python. GitHub Pages cannot do this. Choose one of these free
+hosts. Both need an account in your own name.
+
+| Host | Work | Saved data |
+| --- | --- | --- |
+| Render | A few clicks | Resets to the sample data when the site restarts or sleeps |
+| PythonAnywhere | About ten minutes | Kept |
+
+## Render
+
+1. Log in to [Render](https://dashboard.render.com) with the GitHub account that owns this repository.
+2. Choose **New**, then **Blueprint**, and select `SW-Parking-System`. Render reads its settings from
+   `render.yaml`.
+3. Confirm, and wait until the service is live. Render shows its public address, which ends in
+   `.onrender.com`.
+
+The free plan puts the site to sleep after 15 minutes without visitors. The next visit then takes about
+a minute, so open the link shortly before a presentation.
+
+## PythonAnywhere
+
+The address looks like `https://YOURNAME.pythonanywhere.com`.
 
 1. Create a free **Beginner** account and log in. Below, replace `YOURNAME` with your username.
 2. Open **Consoles**, start a **Bash** console and run:
@@ -33,4 +52,4 @@ administrator and the guard and change both passwords under **My account**.
 
 ## Update the site later
 
-In a Bash console, run `cd SW-Parking-System && git pull`, then click **Reload** on the **Web** page.
+On Render, push to GitHub. On PythonAnywhere, open a Bash console, run `cd SW-Parking-System && git pull`, then click **Reload** on the **Web** page.

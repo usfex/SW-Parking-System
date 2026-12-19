@@ -22,10 +22,10 @@ automated. The class or function name contains the test ID, for example `TestAT0
 | AT-12 | FR12 | View all records | A permit, a vehicle, a violation and 1 of 2 spaces in use | The administrator sees them all. Other roles are denied |
 | AT-13 | NFR1 | Load free spaces quickly | 50 users at once, 5 requests each | 95% of requests finish within 3 seconds |
 | AT-14 | NFR2 | Protect passwords | Four saved accounts | The password text does not appear in the database file |
-| AT-15 | NFR5 | Keep data | Save records, close the application, open it again | Permits, vehicles, violations and parked cars are still there |
+| AT-15 | NFR5 | Keep data | Save records, close the website, start it again | Permits, vehicles, violations and parked cars are still there |
 | AT-16 | UC09 | Show the space LED | One free space, one car | Green when free, red when taken, green after the car leaves |
-| AT-17 | NFR3 | Stay stable (manual) | Use the application for 1 hour | It does not close unexpectedly |
-| AT-18 | NFR4 | Easy for a new user (manual) | A person who has not used the application before | They register a vehicle and request a permit within 5 minutes |
+| AT-17 | NFR3 | Stay stable (manual) | Use the website for 1 hour | It does not stop unexpectedly |
+| AT-18 | NFR4 | Easy for a new user (manual) | A person who has not used the website before | They register a vehicle and request a permit within 5 minutes |
 
 ## 2. Automated tests
 

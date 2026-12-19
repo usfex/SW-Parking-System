@@ -1,0 +1,13 @@
+# Settings for hosting the website on Render. See docs/PUBLISH.md.
+services:
+  - type: web
+    name: smart-campus-parking
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements-web.txt
+    startCommand: waitress-serve --host=0.0.0.0 --port=$PORT wsgi:application
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5

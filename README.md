@@ -114,10 +114,11 @@ docs/             Refined design, test plan and publishing guide
 packaging/        Recipe for the .exe
 release/          The built .exe that opens the website
 wsgi.py           Entry point for web hosts
+render.yaml       Settings for hosting on Render
 ```
 
 ## Documents
 
 - [Refined design](docs/DESIGN.md): MVC, class diagram, SOLID, and what changed since Phase 2
-- [Test plan](docs/TEST_PLAN.md): Section 10 acceptance tests and the manual test script
-- [Publish the website](docs/PUBLISH.md): free hosting on PythonAnywhere
+- [Test plan](docs/TEST_PLAN.md) ([PDF](docs/TEST_PLAN.pdf)): Section 10 acceptance tests and the manual test script
+- [Publish the website](docs/PUBLISH.md): free hosting on Render or PythonAnywhere
