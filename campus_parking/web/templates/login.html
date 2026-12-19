@@ -9,6 +9,7 @@
   <button class="primary">Log in</button>
 </form>
 <p class="centre"><a href="{{ url_for('sign_up') }}">Create an account</a></p>
+<p class="centre"><a class="button" href="{{ url_for('guest') }}">Guest? Get a permit for today</a></p>
 {% if demo_accounts %}
 <p class="hint">Demo accounts: choose one to log in.</p>
 <div class="demo">

@@ -176,6 +176,31 @@ def _add_public_routes(site: Flask) -> None:
         roles = {name: role.value for name, role in _SIGN_UP_ROLES.items()}
         return render_template("sign_up.html", parking=areas, roles=roles), status
 
+    @site.route("/guest", methods=["GET", "POST"])
+    def guest():
+        status = 200
+        if request.method == "POST":
+            try:
+                permit = g.parking.guests.create_permit(
+                    request.form.get("plate", ""), request.form.get("area")
+                )
+            except StorageError:
+                raise
+            except ParkingError as error:
+                flash(str(error), "bad")
+                status = 400
+            else:
+                area = g.parking.areas.names()[permit.area_id]
+                flash(
+                    f"{permit.permit_id} is your permit number. {permit.plate_number} can enter "
+                    f"{area} once today, {permit.expiry_date}.",
+                    "allowed",
+                )
+                return redirect(url_for("guest"))
+        choices = {a.area_id: f"{a.name} ({n} free)" for a, n in g.parking.guests.open_areas()}
+        areas = g.parking.areas.list_areas()
+        return render_template("guest.html", parking=areas, areas=choices), status
+
     def _login_page() -> str:
         demo = DEMO_ACCOUNTS if has_demo_accounts(g.parking) else ()
         return render_template(

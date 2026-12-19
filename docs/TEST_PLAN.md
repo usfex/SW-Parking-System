@@ -4,7 +4,8 @@
 
 Every functional requirement has at least one acceptance test. All except AT-17 and AT-18 are
 automated. The class or function name contains the test ID, for example `TestAT08GateDecision` in
-`tests/test_acceptance.py`. AT-16 is in `tests/test_models.py`.
+`tests/test_acceptance.py`. AT-16 is in `tests/test_models.py` and AT-19
+is in `tests/test_guest_permits.py`.
 
 | Test ID | Requirement | Objective | Inputs and preconditions | Expected output |
 | --- | --- | --- | --- | --- |
@@ -26,12 +27,14 @@ automated. The class or function name contains the test ID, for example `TestAT0
 | AT-16 | UC09 | Show the space LED | One free space, one car | Green when free, red when taken, green after the car leaves |
 | AT-17 | NFR3 | Stay stable (manual) | Use the website for 1 hour | It does not stop unexpectedly |
 | AT-18 | NFR4 | Easy for a new user (manual) | A person who has not used the website before | They register a vehicle and request a permit within 5 minutes |
+| AT-19 | Added in Phase 3 | Create a one-time guest permit | No account. A new plate, a full area, a plate that has a permit, and entry at the gate | A numbered permit for today. It is refused when the area is full or the plate has a permit. Entry deletes it |
 
 ## 2. Automated tests
 
-Run `pytest`. The suite has four parts:
+Run `pytest`. The suite has five parts:
 
 - **Acceptance tests** (`test_acceptance.py`): the table above.
+- **Guest permit tests** (`test_guest_permits.py`): creating, refusing, using and deleting permits.
 - **Unit tests** (`test_models.py`, `test_services.py`): validation, state changes, transactions, two
   gates competing for the last space, and 600 random gate events compared with an independent count.
 - **Website tests** (`test_web.py`, `test_launcher.py`): every page for every role, a full journey from
@@ -63,3 +66,5 @@ Start with fresh sample data (see the README). Fill in the last column as you go
 | M-14 | Create a visitor permit for tomorrow, then check entry today | Red: the permit is only valid tomorrow | |
 | M-15 | Make the browser window as narrow as a phone | The menu moves to the top and every page stays readable | |
 | M-16 | Close the black window, start the website again and check Records | Everything is still there | |
+| M-17 | Log out. On the login page choose the guest permit, enter `GST 100` and pick Library | A permit number appears. Asking again for `GST 100` is refused | |
+| M-18 | As the guard, check entry for `GST 100` at Library, then open Records as the administrator | Green. The guest permit is no longer listed | |

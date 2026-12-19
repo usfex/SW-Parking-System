@@ -3,6 +3,7 @@
 from .account import AccountController
 from .area import AreaController
 from .gate import GateController
+from .guest import GuestController
 from .permit import PermitController
 from .records import RecordsController
 from .session import Session
@@ -13,6 +14,7 @@ __all__ = [
     "AccountController",
     "AreaController",
     "GateController",
+    "GuestController",
     "PermitController",
     "RecordsController",
     "Session",

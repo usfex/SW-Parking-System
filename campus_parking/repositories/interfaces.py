@@ -2,6 +2,7 @@
 
 from abc import ABC, abstractmethod
 from contextlib import AbstractContextManager
+from datetime import date
 
 from ..models import AccessRecord, ParkingArea, Permit, User, Vehicle, Violation
 
@@ -66,6 +67,9 @@ class PermitRepository(ABC):
     def update(self, permit: Permit) -> None: ...
 
     @abstractmethod
+    def delete(self, permit_id: str) -> None: ...
+
+    @abstractmethod
     def get(self, permit_id: str) -> Permit: ...
 
     @abstractmethod
@@ -115,3 +119,6 @@ class AccessRecordRepository(ABC):
 
     @abstractmethod
     def list_recent(self, limit: int) -> list[AccessRecord]: ...
+
+    @abstractmethod
+    def has_entered(self, plate_number: str, day: date) -> bool: ...

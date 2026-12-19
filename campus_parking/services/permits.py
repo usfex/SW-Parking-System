@@ -109,7 +109,9 @@ class PermitService:
 
     def visitor_permits(self, actor: User) -> list[Permit]:
         authorise(actor, Action.CREATE_VISITOR_PERMIT)
-        return [p for p in self._permits.list_all() if isinstance(p, VisitorPermit)]
+        """Permits an administrator issued. Guest permits appear in the records instead."""
+        permits = self._permits.list_all()
+        return [p for p in permits if isinstance(p, VisitorPermit) and not p.single_use]
 
     def requested_by(self, actor: User) -> list[RegularPermit]:
         authorise(actor, Action.REQUEST_PERMIT)

@@ -7,6 +7,7 @@ from .controllers import (
     AccountController,
     AreaController,
     GateController,
+    GuestController,
     PermitController,
     RecordsController,
     Session,
@@ -27,6 +28,7 @@ from .services.accounts import AccountService
 from .services.areas import ParkingAreaService
 from .services.base import Clock
 from .services.gate import GateDevice, GateService, SimulatedGate
+from .services.guest_permits import GuestPermitService
 from .services.permits import PermitService
 from .services.records import RecordsService
 from .services.security import PasswordHasher, Pbkdf2Hasher
@@ -69,6 +71,7 @@ class Application:
         self.accounts = AccountController(self.account_service, session)
         self.vehicles = VehicleController(vehicle_service, session)
         self.permits = PermitController(permit_service, session)
+        self.guests = GuestController(GuestPermitService(database, permits, areas, gate_log, clock))
         self.areas = AreaController(ParkingAreaService(database, areas), session)
         self.gate = GateController(gate_service, session)
         self.violations = ViolationController(violation_service, session)

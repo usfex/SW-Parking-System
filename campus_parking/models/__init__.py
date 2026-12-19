@@ -21,7 +21,7 @@ from .errors import (
     ValidationError,
 )
 from .parking import ParkingArea, ParkingSpace
-from .permit import Permit, RegularPermit, VisitorPermit
+from .permit import GuestPermit, Permit, RegularPermit, VisitorPermit
 from .semester import Semester, SemesterCalendar
 from .users import (
     ParkingAdministrator,
@@ -45,6 +45,7 @@ __all__ = [
     "BusinessRuleError",
     "EntryExitType",
     "Fine",
+    "GuestPermit",
     "LEDStatus",
     "NotFoundError",
     "ParkingAdministrator",

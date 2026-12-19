@@ -9,6 +9,7 @@ from ..models import (
     AccessRecord,
     EntryExitType,
     Fine,
+    GuestPermit,
     NotFoundError,
     ParkingArea,
     ParkingSpace,
@@ -153,15 +154,16 @@ class SqlitePermitRepository(_SqliteRepository, PermitRepository):
         applicant_id = permit.applicant_id if isinstance(permit, RegularPermit) else None
         self._db.execute(
             "INSERT INTO permits (permit_id, kind, plate_number, area_id, issue_date, status, "
-            "applicant_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "applicant_id, single_use) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 permit.permit_id,
-                permit.kind,
+                "Regular" if isinstance(permit, RegularPermit) else "Visitor",
                 permit.plate_number,
                 permit.area_id,
                 _to_text(permit.issue_date),
                 permit.status.name,
                 applicant_id,
+                permit.single_use,
             ),
         )
         self.update(permit)
@@ -179,6 +181,9 @@ class SqlitePermitRepository(_SqliteRepository, PermitRepository):
                 permit.permit_id,
             ),
         )
+
+    def delete(self, permit_id: str) -> None:
+        self._db.execute("DELETE FROM permits WHERE permit_id = ?", (permit_id,))
 
     def get(self, permit_id: str) -> Permit:
         permits = self._select("WHERE permit_id = ?", permit_id)
@@ -201,7 +206,8 @@ class SqlitePermitRepository(_SqliteRepository, PermitRepository):
         issue_date = date.fromisoformat(row["issue_date"])
         status = PermitStatus[row["status"]]
         if row["kind"] == "Visitor":
-            return VisitorPermit(
+            visitor = GuestPermit if row["single_use"] else VisitorPermit
+            return visitor(
                 row["permit_id"],
                 row["plate_number"],
                 row["area_id"],
@@ -353,6 +359,14 @@ class SqliteAccessRecordRepository(_SqliteRepository, AccessRecordRepository):
                 record.reason,
             ),
         )
+
+    def has_entered(self, plate_number: str, day: date) -> bool:
+        rows = self._db.execute(
+            "SELECT 1 FROM access_records WHERE plate_number = ? AND action = ? AND decision = ? "
+            "AND substr(timestamp, 1, 10) = ? LIMIT 1",
+            (plate_number, EntryExitType.ENTRY.name, AccessDecision.ALLOW.name, _to_text(day)),
+        )
+        return bool(rows)
 
     def list_recent(self, limit: int) -> list[AccessRecord]:
         rows = self._db.execute(

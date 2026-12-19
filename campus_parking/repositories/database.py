@@ -47,7 +47,8 @@ CREATE TABLE IF NOT EXISTS permits (
     status        TEXT NOT NULL,
     applicant_id  TEXT REFERENCES users(user_id),
     semester      TEXT NOT NULL DEFAULT '',
-    decision_date TEXT
+    decision_date TEXT,
+    single_use    INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS permits_by_plate ON permits(plate_number);
 CREATE TABLE IF NOT EXISTS violations (
@@ -85,10 +86,23 @@ class Database(UnitOfWork):
             self._connection.row_factory = sqlite3.Row
             self._connection.execute("PRAGMA foreign_keys = ON")
             self._connection.executescript(_SCHEMA)
+            self._upgrade()
         except (sqlite3.Error, OSError) as error:
             if self._connection:
                 self._connection.close()
             raise StorageError(f"The database could not be opened: {error}") from error
+
+    def _upgrade(self) -> None:
+        """Add what files from older versions lack. Their records stay as they are."""
+        if self._has_single_use():
+            return
+        with self.transaction():
+            if not self._has_single_use():  # Another window may have just added it.
+                self.execute("ALTER TABLE permits ADD COLUMN single_use INTEGER NOT NULL DEFAULT 0")
+
+    def _has_single_use(self) -> bool:
+        columns = self.execute("PRAGMA table_info(permits)")
+        return any(column["name"] == "single_use" for column in columns)
 
     def execute(self, sql: str, parameters: tuple = ()) -> list[sqlite3.Row]:
         try:

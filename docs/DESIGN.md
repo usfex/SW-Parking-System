@@ -108,6 +108,9 @@ classDiagram
     class VisitorPermit {
         +is_active(on_date: date) bool
     }
+    class GuestPermit {
+        +single_use() bool
+    }
     class ParkingArea {
         -str area_id
         -str name
@@ -164,6 +167,7 @@ classDiagram
     SecurityGuard "1" --> "0..*" Violation : reports
     Vehicle "0..1" -- "0..*" Permit : plate number
     Permit "0..*" --> "1" ParkingArea : valid for
+    VisitorPermit <|-- GuestPermit
     ParkingArea "1" *-- "1..*" ParkingSpace : contains
     ParkingArea "1" <-- "0..*" AccessRecord : at
     Violation "1" *-- "0..1" Fine : may have
@@ -223,7 +227,7 @@ sequenceDiagram
     alt every rule passes
         Service->>Area: admit(plate)
         Area-->>Service: ParkingSpace
-        Service->>Service: save the area and an Allowed record
+        Service->>Service: save the area and an Allowed record, delete a used guest permit
     else a rule refuses
         Rules-->>Service: reason
         Service->>Service: save a Denied record
@@ -274,6 +278,9 @@ These fill gaps in Phases 1 and 2.
 | Semesters are Fall (1 Sep to 31 Jan), Spring (1 Feb to 30 Jun) and Summer (1 Jul to 31 Aug). A permit ends with the semester in which it was approved | Phase 1 says a permit lasts one semester but gives no dates |
 | A regular permit is for one parking area, chosen in the request | FR8 checks where the permit is allowed |
 | A visitor permit works only on its expiry date, and can be created up to 30 days ahead | This keeps "one day" true when the administrator prepares it in advance |
+| A guest can create a permit for today without an account, if the area has a free space. Guests who have a permit but have not arrived count as using a space | Guests should not receive more permits than there are spaces |
+| A guest permit is deleted when the car enters. The gate log keeps its number | It works for one entry |
+| A plate with a pending, active or revoked permit cannot get a guest permit, and neither can a car that has entered today | One permit for each plate, and a revoked permit cannot be replaced by a guest permit |
 | A vehicle that is inside cannot enter again, and can only leave the area it is in | Otherwise the counts would be wrong |
 | The permit is not checked on exit | A car must be able to leave after its permit expires |
 | Plates ignore spaces, hyphens and letter case. Arabic letters and digits are accepted | `abc-123` and `ABC 123` are the same car |
@@ -287,6 +294,7 @@ These fill gaps in Phases 1 and 2.
 | FR1, FR2 | `services/accounts.py`, `web/server.py` |
 | FR3 | `services/vehicles.py`, `web/pages.py` |
 | FR4, FR5, FR7 | `services/permits.py`, `web/pages.py` |
+| Guest permits | `services/guest_permits.py`, `web/templates/guest.html` |
 | FR6, UC09 | `services/areas.py`, `models/parking.py`, `web/templates/spaces.html` |
 | FR8, FR9 | `services/gate.py`, `services/entry_rules.py`, `web/pages.py` |
 | FR10, FR11 | `services/violations.py`, `web/pages.py` |

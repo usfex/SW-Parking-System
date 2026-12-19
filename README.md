@@ -62,6 +62,13 @@ The first start adds sample data and four demo accounts. The login screen has a 
 
 Free spaces are visible on the login screen without an account, so visitors can check them too.
 
+## Guest permits
+
+A guest does not need an account. On the login page, choose **Guest? Get a permit for today**, enter the
+plate number and pick an area. If the area has a free space, the guest gets a permit number. The permit
+works for one entry, today only. When the guard lets the car in, the permit is deleted. Each plate can
+have only one permit, and one guest visit a day.
+
 ## Where data is saved
 
 Everything is in one SQLite file: `%LOCALAPPDATA%\SmartCampusParking\parking.db`. To start

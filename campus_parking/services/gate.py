@@ -3,7 +3,7 @@
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
 
-from ..models import AccessDecision, AccessRecord, Action, EntryExitType, ParkingArea, User
+from ..models import AccessDecision, AccessRecord, Action, EntryExitType, ParkingArea, Permit, User
 from ..models.validation import normalise_plate
 from ..repositories.interfaces import (
     AccessRecordRepository,
@@ -72,6 +72,8 @@ class GateService:
                 space = area.admit(plate)
                 self._areas.save(area)
                 message = f"Go to space {space.number}."
+                for permit in self._use_up_permits(plate):
+                    message += f" Guest permit {permit.permit_id} is used and deleted."
                 record = self._log(EntryExitType.ENTRY, plate, area, True, message)
         self._gate.send(record)
         return record
@@ -100,6 +102,16 @@ class GateService:
     def _first_refusal(self, request: EntryRequest) -> str | None:
         refusals = (rule.refusal(request) for rule in self._rules)
         return next((reason for reason in refusals if reason), None)
+
+    def _use_up_permits(self, plate: str) -> list[Permit]:
+        """Delete the one-time permits that this entry used."""
+        today = self._clock().date()
+        used = [
+            p for p in self._permits.list_by_plate(plate) if p.single_use and p.is_active(today)
+        ]
+        for permit in used:
+            self._permits.delete(permit.permit_id)
+        return used
 
     def _area_holding(self, plate: str) -> ParkingArea | None:
         return next((a for a in self._areas.list_all() if a.space_of(plate)), None)

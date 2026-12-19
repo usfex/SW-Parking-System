@@ -1,0 +1,19 @@
+{% extends "entrance.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}Guest permit | {{ app_name }}{% endblock %}
+{% block form %}
+<h2>Guest permit</h2>
+<p class="subtitle">Park for today without an account. The permit works for one entry.</p>
+{% if areas %}
+<form method="post" class="stack">
+  {{ ui.csrf_field() }}
+  {{ ui.input("Car plate number", "plate", placeholder="ABC 1234", maxlength=20) }}
+  {{ ui.choice("Parking area", "area", areas, "Choose an area") }}
+  <button class="primary">Get permit</button>
+</form>
+<p class="hint">The permit does not reserve a space, so please arrive soon.</p>
+{% else %}
+<p class="message bad">There are no free spaces for guests right now. Please try again later.</p>
+{% endif %}
+<p class="centre"><a href="{{ url_for('home') }}">Back to log in</a></p>
+{% endblock %}

@@ -58,6 +58,11 @@ class Permit(ABC):
     def kind(self) -> str:
         """The permit type shown to users."""
 
+    @property
+    def single_use(self) -> bool:
+        """True when the gate deletes the permit after one entry."""
+        return False
+
     def status_on(self, day: date) -> PermitStatus:
         """The status on a given day. Expiry follows from the date, so it is never stale."""
         if (
@@ -165,5 +170,17 @@ class VisitorPermit(Permit):
 
     def inactive_reason(self, on_date: date) -> str:
         if self.status_on(on_date) is PermitStatus.ACTIVE:
-            return f"The visitor permit is only valid on {self.expiry_date}."
+            return f"The {self.kind.lower()} permit is only valid on {self.expiry_date}."
         return super().inactive_reason(on_date)
+
+
+class GuestPermit(VisitorPermit):
+    """A visitor permit that a guest creates without an account. It works for one entry."""
+
+    @property
+    def kind(self) -> str:
+        return "Guest"
+
+    @property
+    def single_use(self) -> bool:
+        return True
