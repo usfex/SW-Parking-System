@@ -1,0 +1,14 @@
+{% extends "page.html" %}
+{% import "macros.html" as ui with context %}
+{% block content %}
+<section class="card">
+  <form method="post" action="{{ url_for('run', slug='visitors', command='create') }}" class="row">
+    {{ ui.csrf_field() }}
+    {{ ui.input("Plate number", "plate", placeholder="VST 101", maxlength=20) }}
+    {{ ui.choice("Parking area", "area", areas, "Choose an area") }}
+    {{ ui.input("Expiry date", "expiry", "date", today, min=today) }}
+    <button class="primary">Create permit</button>
+  </form>
+</section>
+<section class="card"><h2>Issued visitor permits</h2>{{ ui.table(headers, rows, "No visitor permits have been created.") }}</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "page.html" %}
+{% import "macros.html" as ui with context %}
+{% macro decision(permit_id) %}
+<form method="post" action="{{ url_for('run', slug='requests', command='approve') }}" class="actions">
+  {{ ui.csrf_field() }}<input type="hidden" name="id" value="{{ permit_id }}">
+  <button class="primary">Approve</button>
+  <button class="danger" formaction="{{ url_for('run', slug='requests', command='reject') }}">Reject</button>
+</form>
+{% endmacro %}
+{% block content %}
+{% set table_rows = [] %}
+{% for id, cells in rows %}{% set _ = table_rows.append((id, cells + (decision(id),))) %}{% endfor %}
+<section class="card">{{ ui.table(headers + ("Decision",), table_rows, "No requests are waiting.") }}</section>
+{% endblock %}

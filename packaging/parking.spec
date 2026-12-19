@@ -1,4 +1,4 @@
-# PyInstaller recipe for the single-file Windows application. Run build.bat to use it.
+# PyInstaller recipe for the Windows application. Run build.bat to use it.
 from pathlib import Path
 
 ROOT = Path(SPECPATH).parent
@@ -16,13 +16,15 @@ UNUSED = ("opengl32sw", "Qt6Pdf", "Qt6Quick", "Qt6Qml", "Qt6Network", "Qt6Virtua
 analysis.binaries = [b for b in analysis.binaries if not any(name in b[0] for name in UNUSED)]
 analysis.datas = [d for d in analysis.datas if "translations" not in d[0]]
 
-EXE(
+exe = EXE(
     PYZ(analysis.pure),
     analysis.scripts,
-    analysis.binaries,
-    analysis.datas,
+    exclude_binaries=True,
     name="SmartCampusParking",
     icon=str(ASSETS / "app.ico"),
     console=False,
     upx=False,
 )
+
+# A folder, not a single file. A single file unpacks itself on every start, which takes seconds.
+COLLECT(exe, analysis.binaries, analysis.datas, name="SmartCampusParking", upx=False)

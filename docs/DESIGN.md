@@ -10,12 +10,14 @@ has one job.
 
 ```mermaid
 flowchart TD
-    V["Views<br/>Qt pages"] -->|user input| C["Controllers<br/>parse input, hold the session"]
+    W["Website<br/>HTML pages"] -->|user input| C
+    V["Windows application<br/>Qt pages"] -->|user input| C["Controllers<br/>parse input, hold the session"]
     C -->|calls| S["Services<br/>use cases, role checks, transactions"]
     S --> M["Entities<br/>business rules and state changes"]
     S --> I["Repository interfaces"]
     R["SQLite repositories"] -.->|implement| I
     C -->|records| V
+    C -->|records| W
 ```
 
 - **Views** show data and pass on what the user typed. They contain no business rules.
@@ -23,6 +25,13 @@ flowchart TD
 - **Services** run one use case each, inside one database transaction.
 - **Entities** protect their own state. For example, only `RegularPermit.approve` can make a pending
   permit active.
+
+There are two sets of views: the Windows application (`views/`) and the website (`web/`). Both use the
+same controllers, so the website needed no new business rules. This is the main benefit of MVC in this
+project.
+
+The website creates a separate `Application`, with its own database connection and session, for each
+request. Users therefore never share state.
 
 `application.py` is the only file that chooses concrete classes.
 
@@ -283,9 +292,21 @@ These fill gaps in Phases 1 and 2.
 | FR10, FR11 | `services/violations.py`, `views/guard.py`, `views/admin.py` |
 | FR12 | `services/records.py`, `views/admin.py` |
 
-## 9. Limits of the prototype
+## 9. Website security
 
-- It runs on one computer. Phase 1 expects users to have phones, so a real system needs a server and
-  a mobile or web client. The services could be reused behind it.
+| Risk | Protection |
+| --- | --- |
+| Opening a page or sending a command without the right role | The services check the role on every call. Pages also return error 403 |
+| Forms sent from another website (CSRF) | Every form carries a secret token |
+| Typed text running as code (XSS) | Templates escape all values, and a content security policy blocks inline scripts |
+| SQL injection | Every query uses parameters |
+| Changed login cookies | Cookies are signed with a random key that is not in the repository |
+
+## 10. Limits of the prototype
+
+- The database is one SQLite file. This suits a prototype, but a whole university needs a database
+  server. Only the repository classes would change.
+- The website does not limit repeated login attempts, and changing a password does not log out other
+  browsers.
 - The gate, the LEDs and the sensors are simulated on screen.
 - There is no screen for creating administrator or guard accounts, and no password reset.

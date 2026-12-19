@@ -1,0 +1,26 @@
+{% extends "page.html" %}
+{% import "macros.html" as ui with context %}
+{% block content %}
+<section class="card">
+  <h2>1. Register a vehicle</h2>
+  <p class="hint">You can register up to two vehicles.</p>
+  <form method="post" action="{{ url_for('run', slug='permits', command='register') }}" class="row">
+    {{ ui.csrf_field() }}
+    {{ ui.input("Plate number", "plate", placeholder="ABC 1234", maxlength=20) }}
+    <button class="primary">Register vehicle</button>
+  </form>
+</section>
+<section class="card">
+  <h2>2. Request a permit</h2>
+  <p class="hint">The parking office reviews each request. An approved permit lasts until the end of the semester.</p>
+  {% if vehicles %}
+  <form method="post" action="{{ url_for('run', slug='permits', command='request') }}" class="row">
+    {{ ui.csrf_field() }}
+    {{ ui.choice("Vehicle", "vehicle", vehicles, "Choose a vehicle") }}
+    {{ ui.choice("Parking area", "area", areas, "Choose an area") }}
+    <button class="primary">Request permit</button>
+  </form>
+  {% else %}<p class="empty">Register a vehicle first.</p>{% endif %}
+</section>
+<section class="card"><h2>My permits</h2>{{ ui.table(headers, rows, "You have not requested a permit yet.") }}</section>
+{% endblock %}

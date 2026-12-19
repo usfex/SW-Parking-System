@@ -16,33 +16,36 @@ _VISITORS = (("VST101", 0), ("VST102", 0), ("VST103", 0), ("VST104", 1), ("VST10
 
 def load_demo_data(app: Application) -> None:
     today = app.clock().date()
-    student, employee, admin, guard = (account[3] for account in DEMO_ACCOUNTS)
+    # Hashing is slow on purpose, and this password is public, so one hash serves all four.
+    password_hash = app.account_service.hash_password(DEMO_PASSWORD)
     with app.database.transaction():
-        for role, name, university_id, email in DEMO_ACCOUNTS:
-            app.account_service.provision(role, name, university_id, email, DEMO_PASSWORD)
+        student, employee, admin, guard = (
+            app.account_service.add(role, name, university_id, email, password_hash)
+            for role, name, university_id, email in DEMO_ACCOUNTS
+        )
 
-        app.accounts.login(admin, DEMO_PASSWORD)
+        app.session.start(admin)
         areas = [app.areas.add(name, capacity) for name, capacity in _AREAS]
         for plate, index in _VISITORS:
             app.permits.create_visitor(plate, areas[index].area_id, today)
 
-        app.accounts.login(student, DEMO_PASSWORD)
+        app.session.start(student)
         car = app.vehicles.register("ABC 1234")
         student_permit = app.permits.request(car.vehicle_id, areas[0].area_id)
 
-        app.accounts.login(employee, DEMO_PASSWORD)
+        app.session.start(employee)
         car = app.vehicles.register("EMP 5678")
         app.permits.request(car.vehicle_id, areas[1].area_id)
 
-        app.accounts.login(admin, DEMO_PASSWORD)
+        app.session.start(admin)
         app.permits.approve(student_permit.permit_id)
 
-        app.accounts.login(guard, DEMO_PASSWORD)
+        app.session.start(guard)
         for plate, index in _VISITORS:
             app.gate.enter(plate, areas[index].area_id)
         app.violations.report("ABC 1234", "Parked across two spaces", today)
         app.violations.report("XYZ 999", "Parked without a permit", today)
-        app.accounts.logout()
+        app.session.end()
 
 
 def has_demo_accounts(app: Application) -> bool:

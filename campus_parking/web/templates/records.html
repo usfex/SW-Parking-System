@@ -1,0 +1,19 @@
+{% extends "page.html" %}
+{% import "macros.html" as ui with context %}
+{% macro revoke(id, status) %}
+{% if status.name == "ACTIVE" %}
+<form method="post" action="{{ url_for('run', slug='records', command='revoke') }}" class="actions" data-confirm="Revoke {{ id }}? This cannot be undone.">
+  {{ ui.csrf_field() }}<input type="hidden" name="id" value="{{ id }}"><button class="danger">Revoke</button>
+</form>
+{% else %}-{% endif %}
+{% endmacro %}
+{% block content %}
+<p class="summary">{{ records.spaces_in_use }} of {{ records.total_spaces }} spaces are in use</p>
+<label class="field"><span>Search all records</span><input type="search" data-search placeholder="Plate, name, status or date"></label>
+{% set permit_rows = [] %}
+{% for id, cells in permits.rows %}{% set _ = permit_rows.append((id, cells + (revoke(id, cells[6]),))) %}{% endfor %}
+<section class="card"><h2>Permits</h2>{{ ui.table(permits.headers + ("Action",), permit_rows, "No permits yet.") }}</section>
+{% for title, section in sections.items() %}
+<section class="card"><h2>{{ title }}</h2>{{ ui.table(section.headers, section.rows, "Nothing here yet.") }}</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "entrance.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}Create an account | {{ app_name }}{% endblock %}
+{% block form %}
+<h2>Create an account</h2>
+<form method="post" class="stack">
+  {{ ui.csrf_field() }}
+  {{ ui.choice("I am a", "role", roles, "Choose one") }}
+  {{ ui.input("Full name", "name", autocomplete="name", maxlength=80) }}
+  {{ ui.input("University ID", "university_id", placeholder="20250001", maxlength=12) }}
+  {{ ui.input("Email address", "email", "email", placeholder="name@university.edu", autocomplete="email") }}
+  {{ ui.input("Password", "password", "password", placeholder="8 or more characters, with a digit", autocomplete="new-password") }}
+  {{ ui.input("Repeat password", "repeated", "password", autocomplete="new-password") }}
+  <button class="primary">Create account</button>
+</form>
+<p class="centre"><a href="{{ url_for('home') }}">Back to log in</a></p>
+{% endblock %}

@@ -2,7 +2,6 @@
 
 import argparse
 import logging
-import os
 import sys
 from pathlib import Path
 
@@ -12,13 +11,9 @@ from campus_parking import APP_NAME, __version__
 from campus_parking.application import Application
 from campus_parking.demo_data import load_demo_data
 from campus_parking.models import ParkingError
+from campus_parking.settings import data_folder, default_database
 from campus_parking.views.main_window import MainWindow
 from campus_parking.views.theme import apply_theme
-
-
-def data_folder() -> Path:
-    base = os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "share"
-    return Path(base) / "SmartCampusParking"
 
 
 def report_crash(error_type, error, traceback) -> None:
@@ -38,16 +33,16 @@ def main() -> int:
     parser.add_argument("--no-demo", action="store_true", help="do not add sample data")
     options = parser.parse_args()
 
-    folder = data_folder()
-    folder.mkdir(parents=True, exist_ok=True)
-    logging.basicConfig(filename=folder / "errors.log", level=logging.ERROR, encoding="utf-8")
+    logging.basicConfig(
+        filename=data_folder() / "errors.log", level=logging.ERROR, encoding="utf-8"
+    )
 
     qt_app = QApplication(sys.argv[:1])
     qt_app.setApplicationName(APP_NAME)
     apply_theme(qt_app)
     sys.excepthook = report_crash
     try:
-        app = Application(options.database or folder / "parking.db")
+        app = Application(options.database or default_database())
         if app.is_new and not options.no_demo:
             load_demo_data(app)
     except ParkingError as error:

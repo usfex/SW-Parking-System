@@ -3,15 +3,22 @@
 from PySide6.QtWidgets import QSpinBox, QTabWidget
 
 from ..application import Application
-from ..models import RegularPermit
 from .page import Page
 from .rows import (
     AREA_HEADERS,
     GATE_HEADERS,
+    PERMIT_HEADERS,
+    REQUEST_HEADERS,
+    VEHICLE_HEADERS,
     VIOLATION_HEADERS,
+    VISITOR_HEADERS,
     area_rows,
     gate_rows,
+    permit_rows,
+    request_rows,
+    vehicle_rows,
     violation_rows,
+    visitor_rows,
 )
 from .widgets import Card, ChoiceBox, DataTable, button, date_edit, field, label, line_edit
 
@@ -24,7 +31,7 @@ class PermitRequestsPage(Page):
         super().__init__(app)
         card = Card()
         self.table = DataTable(
-            ("Permit", "Plate", "Applicant", "Parking area", "Requested", "Status"),
+            REQUEST_HEADERS,
             "No requests are waiting.",
         )
         card.body.addWidget(self.table)
@@ -38,22 +45,7 @@ class PermitRequestsPage(Page):
     def refresh(self) -> None:
         areas = self.app.areas.names()
         people = self.app.records.overview().user_names
-        self.table.set_rows(
-            [
-                (
-                    p.permit_id,
-                    (
-                        p.permit_id,
-                        p.plate_number,
-                        people[p.applicant_id],
-                        areas[p.area_id],
-                        p.issue_date,
-                        p.status,
-                    ),
-                )
-                for p in self.app.permits.pending()
-            ]
-        )
+        self.table.set_rows(request_rows(self.app.permits.pending(), areas, people))
 
     def approve(self) -> None:
         permit_id = self.selected(self.table, "a request")
@@ -93,7 +85,7 @@ class VisitorPermitsPage(Page):
 
         issued = Card("Issued visitor permits")
         self.table = DataTable(
-            ("Permit", "Plate", "Parking area", "Created", "Expiry date", "Status"),
+            VISITOR_HEADERS,
             "No visitor permits have been created.",
         )
         issued.body.addWidget(self.table)
@@ -103,22 +95,7 @@ class VisitorPermitsPage(Page):
         names = self.app.areas.names()
         today = self.app.clock().date()
         self.area.set_choices(names.items())
-        self.table.set_rows(
-            [
-                (
-                    p.permit_id,
-                    (
-                        p.permit_id,
-                        p.plate_number,
-                        names[p.area_id],
-                        p.issue_date,
-                        p.expiry_date,
-                        p.status_on(today),
-                    ),
-                )
-                for p in self.app.permits.visitor_permits()
-            ]
-        )
+        self.table.set_rows(visitor_rows(self.app.permits.visitor_permits(), names, today))
 
     def create_permit(self) -> None:
         permit = self.attempt(
@@ -252,10 +229,10 @@ class RecordsPage(Page):
         self.body.addWidget(self.search)
 
         self.permits = DataTable(
-            ("Permit", "Type", "Plate", "Applicant", "Parking area", "Valid until", "Status"),
+            PERMIT_HEADERS,
             "No permits yet.",
         )
-        self.vehicles = DataTable(("Vehicle", "Plate", "Owner", "Registered"), "No vehicles yet.")
+        self.vehicles = DataTable(VEHICLE_HEADERS, "No vehicles yet.")
         self.violations = DataTable(VIOLATION_HEADERS, "No violations yet.")
         self.spaces = DataTable(AREA_HEADERS, "No areas yet.")
         self.gate_log = DataTable(GATE_HEADERS, "No gate activity yet.")
@@ -281,32 +258,8 @@ class RecordsPage(Page):
         areas = {a.area_id: a.name for a in records.areas}
         people = records.user_names
         self.summary.setText(f"{records.spaces_in_use} of {records.total_spaces} spaces are in use")
-        self.permits.set_rows(
-            [
-                (
-                    p.permit_id,
-                    (
-                        p.permit_id,
-                        p.kind,
-                        p.plate_number,
-                        people[p.applicant_id] if isinstance(p, RegularPermit) else None,
-                        areas[p.area_id],
-                        p.expiry_date,
-                        p.status_on(today),
-                    ),
-                )
-                for p in records.permits
-            ]
-        )
-        self.vehicles.set_rows(
-            [
-                (
-                    v.vehicle_id,
-                    (v.vehicle_id, v.plate_number, people[v.owner_id], v.registration_date),
-                )
-                for v in records.vehicles
-            ]
-        )
+        self.permits.set_rows(permit_rows(records.permits, areas, people, today))
+        self.vehicles.set_rows(vehicle_rows(records.vehicles, people))
         self.violations.set_rows(violation_rows(records.violations))
         self.spaces.set_rows(area_rows(records.areas))
         self.gate_log.set_rows(gate_rows(records.gate_log, areas))

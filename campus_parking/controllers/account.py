@@ -28,6 +28,13 @@ class AccountController:
         self._session.start(user)
         return user
 
+    def resume(self, user_id: str) -> bool:
+        """Continue a session the website has already verified. False if the account is gone."""
+        user = self._accounts.find(user_id)
+        if user:
+            self._session.start(user)
+        return user is not None
+
     def logout(self) -> None:
         self._session.end()
 

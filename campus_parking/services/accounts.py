@@ -33,10 +33,16 @@ class AccountService:
         self, role: UserRole, name: str, university_id: str, email: str, password: str
     ) -> User:
         """Create an account with any role. Used for setup; the UI never calls it."""
-        validate_password(password)
+        return self.add(role, name, university_id, email, self.hash_password(password))
+
+    def hash_password(self, password: str) -> str:
+        return self._hasher.hash(validate_password(password))
+
+    def add(
+        self, role: UserRole, name: str, university_id: str, email: str, password_hash: str
+    ) -> User:
         email = normalise_email(email)
         university_id = normalise_university_id(university_id)
-        password_hash = self._hasher.hash(password)
         with self._unit_of_work.transaction():
             if self._users.find_by_email(email):
                 raise BusinessRuleError("An account with this email address already exists.")
@@ -47,6 +53,9 @@ class AccountService:
             )
             self._users.add(user)
         return user
+
+    def find(self, user_id: str) -> User | None:
+        return self._users.find_by_id(user_id)
 
     def is_registered(self, email: str) -> bool:
         return self._users.find_by_email(email) is not None
@@ -65,5 +74,5 @@ class AccountService:
     def change_password(self, user: User, current: str, new: str) -> None:
         if not self._hasher.verify(current or "", user.password_hash):
             raise AuthenticationError("The current password is incorrect.")
-        user.replace_password_hash(self._hasher.hash(validate_password(new)))
+        user.replace_password_hash(self.hash_password(new))
         self._users.update(user)

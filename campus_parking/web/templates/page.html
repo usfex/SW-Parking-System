@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% import "macros.html" as ui with context %}
+{% block title %}{{ page.title }} | {{ app_name }}{% endblock %}
+{% block body %}
+<div class="workspace">
+  <nav class="sidebar" aria-label="Main">
+    <div class="who"><strong>{{ user.name }}</strong><span>{{ user.role.value }}</span></div>
+    <div class="menu">
+      {% for item in menu %}
+      <a href="{{ url_for('show', slug=item.slug) }}"{% if item.slug == page.slug %} aria-current="page"{% endif %}>{{ item.title }}</a>
+      {% endfor %}
+    </div>
+    <form method="post" action="{{ url_for('logout') }}">{{ ui.csrf_field() }}<button class="logout">Log out</button></form>
+  </nav>
+  <main>
+    <h1>{{ page.title }}</h1>
+    <p class="subtitle">{{ page.subtitle }}</p>
+    {% include "messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

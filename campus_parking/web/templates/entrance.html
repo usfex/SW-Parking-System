@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block body %}
+<div class="entrance">
+  <section class="board" aria-label="Free spaces">
+    <img src="{{ url_for('static', filename='icon.png') }}" width="64" height="64" alt="">
+    <h1>{{ app_name }}</h1>
+    <p>Spaces free right now</p>
+    <ul class="board-list" data-live="board">
+      {% for area in parking %}
+      <li>
+        <span class="led {{ 'green' if area.available_spaces else 'red' }}" aria-hidden="true"></span>
+        <span class="board-name">{{ area.name }}</span>
+        <strong>{{ area.available_spaces or "Full" }}</strong>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  <main class="forms">{% include "messages.html" %}{% block form %}{% endblock %}</main>
+</div>
+{% endblock %}

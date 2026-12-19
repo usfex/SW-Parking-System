@@ -1,0 +1,22 @@
+{% extends "page.html" %}
+{% import "macros.html" as ui with context %}
+{% macro action(id, status) %}
+{% if status.name == "REPORTED" %}
+<form method="post" action="{{ url_for('run', slug='fines', command='confirm') }}" class="actions">
+  {{ ui.csrf_field() }}<input type="hidden" name="id" value="{{ id }}">
+  <input name="amount" class="amount" inputmode="decimal" placeholder="150" maxlength="12" required
+    aria-label="Fine for {{ id }} in EGP" value="{{ request.form.get('amount', '') if request.form.get('id') == id else '' }}">
+  <button class="primary">Confirm</button>
+  <button class="danger" formnovalidate formaction="{{ url_for('run', slug='fines', command='dismiss') }}">Dismiss</button>
+</form>
+{% elif status.name == "CONFIRMED" %}
+<form method="post" action="{{ url_for('run', slug='fines', command='paid') }}" class="actions">
+  {{ ui.csrf_field() }}<input type="hidden" name="id" value="{{ id }}"><button>Mark paid</button>
+</form>
+{% else %}-{% endif %}
+{% endmacro %}
+{% block content %}
+{% set table_rows = [] %}
+{% for id, cells in rows %}{% set _ = table_rows.append((id, cells + (action(id, cells[4]),))) %}{% endfor %}
+<section class="card">{{ ui.table(headers + ("Action",), table_rows, "No violations have been reported.") }}</section>
+{% endblock %}

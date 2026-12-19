@@ -1,0 +1,24 @@
+{% extends "page.html" %}
+{% import "macros.html" as ui with context %}
+{% block content %}
+<section class="card">
+  <h2>Add an area</h2>
+  <form method="post" action="{{ url_for('run', slug='areas', command='add') }}" class="row">
+    {{ ui.csrf_field() }}
+    {{ ui.input("Area name", "name", placeholder="Sports Centre", maxlength=60) }}
+    {{ ui.input("Spaces", "capacity", "number", 20, min=1, max=500) }}
+    <button class="primary">Add area</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Change the number of spaces</h2>
+  <p class="hint">A space with a car in it is never removed.</p>
+  <form method="post" action="{{ url_for('run', slug='areas', command='resize') }}" class="row">
+    {{ ui.csrf_field() }}
+    {{ ui.choice("Area", "area", areas, "Choose an area") }}
+    {{ ui.input("New number of spaces", "new_capacity", "number", 20, min=1, max=500) }}
+    <button class="primary">Save</button>
+  </form>
+</section>
+<section class="card"><h2>All areas</h2>{{ ui.table(headers, rows, "No areas yet.") }}</section>
+{% endblock %}

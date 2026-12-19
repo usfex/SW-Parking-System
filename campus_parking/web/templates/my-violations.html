@@ -1,0 +1,5 @@
+{% extends "page.html" %}
+{% import "macros.html" as ui with context %}
+{% block content %}
+<section class="card">{{ ui.table(headers, rows, "No violations are recorded for your vehicles.") }}</section>
+{% endblock %}

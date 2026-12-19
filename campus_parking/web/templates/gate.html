@@ -1,0 +1,14 @@
+{% extends "page.html" %}
+{% import "macros.html" as ui with context %}
+{% block content %}
+<section class="card">
+  <form method="post" action="{{ url_for('run', slug='gate', command='enter') }}" class="row" data-remember-area>
+    {{ ui.csrf_field() }}
+    {{ ui.input("Plate number", "plate", placeholder="ABC 1234", maxlength=20, autofocus=true) }}
+    {{ ui.choice("Parking area", "area", areas, "Choose an area") }}
+    <button class="primary">Check entry</button>
+    <button formaction="{{ url_for('run', slug='gate', command='leave') }}">Record exit</button>
+  </form>
+</section>
+<section class="card"><h2>Recent gate activity</h2>{{ ui.table(headers, rows, "No vehicle has used the gate yet.") }}</section>
+{% endblock %}

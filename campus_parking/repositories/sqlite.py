@@ -75,6 +75,9 @@ class SqliteUserRepository(_SqliteRepository, UserRepository):
             (user.name, user.password_hash, user.user_id),
         )
 
+    def find_by_id(self, user_id: str) -> User | None:
+        return self._find("user_id = ?", user_id)
+
     def find_by_email(self, email: str) -> User | None:
         return self._find("email = ?", email)
 

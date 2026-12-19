@@ -17,6 +17,9 @@ class UserRepository(ABC):
     def next_id(self) -> str: ...
 
     @abstractmethod
+    def find_by_id(self, user_id: str) -> User | None: ...
+
+    @abstractmethod
     def add(self, user: User) -> None: ...
 
     @abstractmethod

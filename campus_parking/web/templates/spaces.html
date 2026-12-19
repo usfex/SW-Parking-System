@@ -1,0 +1,23 @@
+{% extends "page.html" %}
+{% block content %}
+<div data-live="spaces">
+{% for area in parking %}
+<section class="card">
+  <div class="area-head">
+    <div><h2>{{ area.name }}</h2><p class="hint">{{ area.occupied_spaces }} of {{ area.capacity }} spaces taken</p></div>
+    <strong class="count">{{ area.available_spaces ~ " free" if area.available_spaces else "Full" }}</strong>
+  </div>
+  <ul class="bays">
+    {% for space in area.spaces %}
+    {% set by = " by " ~ space.plate_number if show_plates else "" %}
+    {% set text = "Space " ~ space.number ~ (": taken" ~ by if space.occupied else ": free") %}
+    <li title="{{ text }}">
+      <span class="led {{ space.led_status.name|lower }}" aria-hidden="true"></span>
+      {% if space.occupied %}<span class="car" role="img" aria-label="{{ text }}"></span>{% else %}{{ space.number }}{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+</div>
+{% endblock %}

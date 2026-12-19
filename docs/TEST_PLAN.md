@@ -29,13 +29,15 @@ automated. The class or function name contains the test ID, for example `TestAT0
 
 ## 2. Automated tests
 
-Run `pytest`. The suite has three parts:
+Run `pytest`. The suite has four parts:
 
 - **Acceptance tests** (`test_acceptance.py`): the table above.
 - **Unit tests** (`test_models.py`, `test_services.py`): validation, state changes, transactions, two
   gates competing for the last space, and 600 random gate events compared with an independent count.
 - **UI tests** (`test_views.py`): real buttons and forms, including a full journey from registering a
   car to paying a fine.
+- **Website tests** (`test_web.py`): every page for every role, the same full journey, and attacks such
+  as forged forms, typed scripts and opening another role's pages.
 
 GitHub runs the suite after every push.
 
@@ -45,7 +47,7 @@ Start with fresh sample data (see the README). Fill in the last column as you go
 
 | Step | Do this | Expected | Pass or fail |
 | --- | --- | --- | --- |
-| M-01 | Open the `.exe` | The login screen lists three areas and their free spaces | |
+| M-01 | Open `SmartCampusParking.exe` | The login screen lists three areas and their free spaces | |
 | M-02 | Log in with a wrong password | "The email or password is incorrect." | |
 | M-03 | Create a student account and log in | The Vehicles and permits page opens | |
 | M-04 | Register plate `TST 100`, then `TST 100` again | The first is saved. The second is rejected | |
@@ -59,4 +61,5 @@ Start with fresh sample data (see the README). Fill in the last column as you go
 | M-12 | As the administrator, confirm it with a fine of 150, then mark it paid | The status changes to Confirmed, then Paid | |
 | M-13 | Log in with the account from M-03 and open My violations | The paid fine is listed | |
 | M-14 | Create a visitor permit for tomorrow, then check entry today | Red: the permit is only valid tomorrow | |
-| M-15 | Close the application, open it and check Records | Everything is still there | |
+| M-15 | Run `run_website.bat`, log in as the administrator and open Records | The website shows the same records as the application | |
+| M-16 | Close the application, open it and check Records | Everything is still there | |

@@ -1,0 +1,14 @@
+{% extends "page.html" %}
+{% import "macros.html" as ui with context %}
+{% block content %}
+<section class="card">
+  <form method="post" action="{{ url_for('run', slug='report', command='send') }}" class="row">
+    {{ ui.csrf_field() }}
+    {{ ui.input("Plate number", "plate", placeholder="ABC 1234", maxlength=20) }}
+    {{ ui.input("Reason", "reason", placeholder="Parked across two spaces", maxlength=200) }}
+    {{ ui.input("Date", "date", "date", today, max=today) }}
+    <button class="primary">Send report</button>
+  </form>
+</section>
+<section class="card"><h2>My reports</h2>{{ ui.table(headers, rows, "You have not reported a violation yet.") }}</section>
+{% endblock %}

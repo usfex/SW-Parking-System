@@ -1,0 +1,42 @@
+{% macro cell(value) -%}
+  {%- if value is none or value == "" -%}-
+  {%- elif value.name is defined and value.value is defined -%}
+    <span class="status {{ value.name|lower }}">{{ value.value }}</span>
+  {%- else -%}{{ value }}{%- endif -%}
+{%- endmacro %}
+
+{# rows is a list of (record ID, cells). Cells may contain ready-made HTML. #}
+{% macro table(headers, rows, empty) %}
+<div class="table">
+  {% if rows %}
+  <table>
+    <thead><tr>{% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for _, cells in rows %}
+      <tr>{% for value in cells %}<td data-label="{{ headers[loop.index0] }}">{{ cell(value) }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">{{ empty }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro csrf_field() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
+
+{% macro input(label, name, type="text", value="") %}
+<label class="field"><span>{{ label }}</span>
+  <input type="{{ type }}" name="{{ name }}" required {{ kwargs|xmlattr }}
+    {%- if type != "password" %} value="{{ request.form.get(name, value) }}"{% endif %}>
+</label>
+{% endmacro %}
+
+{% macro choice(label, name, options, prompt) %}
+<label class="field"><span>{{ label }}</span>
+  <select name="{{ name }}" required>
+    {% if options|length != 1 %}<option value="">{{ prompt }}</option>{% endif %}
+    {% for value, text in options.items() %}
+    <option value="{{ value }}"{% if request.form.get(name) == value %} selected{% endif %}>{{ text }}</option>
+    {% endfor %}
+  </select>
+</label>
+{% endmacro %}

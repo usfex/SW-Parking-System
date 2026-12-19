@@ -1,0 +1,3 @@
+{% for kind, text in get_flashed_messages(with_categories=true) %}
+<p class="message {{ kind }}" role="status">{{ text }}</p>
+{% endfor %}

@@ -1,0 +1,24 @@
+{% extends "page.html" %}
+{% import "macros.html" as ui with context %}
+{% block content %}
+<section class="card">
+  <h2>Profile</h2>
+  <p class="hint">{{ user.role.value }}. ID {{ user.university_id }}. {{ user.email }}</p>
+  <form method="post" action="{{ url_for('run', slug='account', command='name') }}" class="row">
+    {{ ui.csrf_field() }}
+    {{ ui.input("Full name", "name", "text", user.name, maxlength=80, autocomplete="name") }}
+    <button class="primary">Save name</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Password</h2>
+  <p class="hint">Use at least 8 characters, with a letter and a digit.</p>
+  <form method="post" action="{{ url_for('run', slug='account', command='password') }}" class="row">
+    {{ ui.csrf_field() }}
+    {{ ui.input("Current password", "current", "password", autocomplete="current-password") }}
+    {{ ui.input("New password", "new", "password", autocomplete="new-password") }}
+    {{ ui.input("Repeat new password", "repeated", "password", autocomplete="new-password") }}
+    <button class="primary">Change password</button>
+  </form>
+</section>
+{% endblock %}

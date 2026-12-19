@@ -7,6 +7,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QGuiApplication, QImage, QPainter, QPen
 
 ASSETS = Path(__file__).parent.parent / "campus_parking" / "views" / "assets"
+WEB_ICON = Path(__file__).parent.parent / "campus_parking" / "web" / "static" / "icon.png"
 SIZE = 256
 
 
@@ -50,6 +51,9 @@ def main() -> None:
     for name, image in (("app.ico", draw_icon()), ("arrow.png", draw_arrow())):
         if not image.save(str(ASSETS / name)):
             raise SystemExit(f"Could not write {ASSETS / name}")
+    web_icon = draw_icon().scaled(128, 128, mode=Qt.TransformationMode.SmoothTransformation)
+    if not web_icon.save(str(WEB_ICON)):
+        raise SystemExit(f"Could not write {WEB_ICON}")
     application.quit()
 
 

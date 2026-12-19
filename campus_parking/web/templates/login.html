@@ -1,0 +1,25 @@
+{% extends "entrance.html" %}
+{% import "macros.html" as ui with context %}
+{% block form %}
+<h2>Log in</h2>
+<form method="post" action="{{ url_for('login') }}" class="stack">
+  {{ ui.csrf_field() }}
+  {{ ui.input("Email address", "email", "email", placeholder="name@university.edu", autocomplete="username") }}
+  {{ ui.input("Password", "password", "password", autocomplete="current-password") }}
+  <button class="primary">Log in</button>
+</form>
+<p class="centre"><a href="{{ url_for('sign_up') }}">Create an account</a></p>
+{% if demo_accounts %}
+<p class="hint">Demo accounts: choose one to log in.</p>
+<div class="demo">
+  {% for role, _, _, email in demo_accounts %}
+  <form method="post" action="{{ url_for('login') }}">
+    {{ ui.csrf_field() }}
+    <input type="hidden" name="email" value="{{ email }}">
+    <input type="hidden" name="password" value="{{ demo_password }}">
+    <button class="link">{{ role.value }}</button>
+  </form>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -2,7 +2,7 @@
 
 from ..application import Application
 from .page import Page
-from .rows import VIOLATION_HEADERS, violation_rows
+from .rows import MY_PERMIT_HEADERS, VIOLATION_HEADERS, my_permit_rows, violation_rows
 from .widgets import Card, ChoiceBox, DataTable, button, field, line_edit
 
 
@@ -39,7 +39,7 @@ class VehiclesAndPermitsPage(Page):
 
         permits = Card("My permits")
         self.permits = DataTable(
-            ("Permit", "Plate", "Parking area", "Requested", "Status", "Valid until"),
+            MY_PERMIT_HEADERS,
             "You have not requested a permit yet.",
         )
         permits.body.addWidget(self.permits)
@@ -51,22 +51,7 @@ class VehiclesAndPermitsPage(Page):
         vehicles = self.app.vehicles.my_vehicles()
         self.vehicle.set_choices((v.vehicle_id, v.plate_number) for v in vehicles)
         self.area.set_choices(names.items())
-        self.permits.set_rows(
-            [
-                (
-                    p.permit_id,
-                    (
-                        p.permit_id,
-                        p.plate_number,
-                        names[p.area_id],
-                        p.issue_date,
-                        p.status_on(today),
-                        p.expiry_date,
-                    ),
-                )
-                for p in self.app.permits.my_permits()
-            ]
-        )
+        self.permits.set_rows(my_permit_rows(self.app.permits.my_permits(), names, today))
 
     def register_vehicle(self) -> None:
         vehicle = self.attempt(
