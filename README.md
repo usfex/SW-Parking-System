@@ -1,11 +1,10 @@
 # Smart Campus Parking & Permit Management System
 
-Campus parking in one system: accounts, vehicles, digital permits, live free spaces, gate checks,
-violations and fines. It comes as a **Windows application** and as a **website** for computers and
-phones. It is Phase 3 of the Software Engineering course project and implements FR1 to FR12 from
+A website for campus parking: accounts, vehicles, digital permits, live free spaces, gate checks,
+violations and fines. It works on computers and phones. It is Phase 3 of the Software Engineering course project and implements FR1 to FR12 from
 Phase 1 and the design from Phase 2.
 
-![Free spaces with one LED per space](docs/images/free-spaces.png)
+![Free spaces with one LED per space](docs/images/website.png)
 
 ## Team
 
@@ -20,32 +19,35 @@ Dr. Lamia Abo Zaid.
 | Youssef Ahmed Gbr | 20255002 |
 | Hamza Mohamed Barakat | 20257033 |
 
-## Open the Windows application
+## Open the website
 
 1. Download [`release/SmartCampusParking.zip`](release/SmartCampusParking.zip).
 2. Right-click it and choose **Extract All**.
 3. Open the `SmartCampusParking` folder and double-click `SmartCampusParking.exe`. Keep it in this
    folder, because it needs the files next to it.
 
-Nothing needs to be installed. It opens in about 1 second. The very first start takes a few seconds
-longer, while Windows checks the new files.
+The website opens in Chrome, or in your default browser if Chrome is not installed. Nothing needs to
+be installed. It is ready in about 1 second. The very first start takes a few seconds longer.
 
-The application is not code-signed, so Windows may show a SmartScreen warning. Choose **More info**,
-then **Run anyway**.
+A small black window opens too. **Keep it open while you use the website, and close it to stop.**
 
-## Open the website
+The program is not code-signed, so Windows may show a SmartScreen warning. Choose **More info**, then
+**Run anyway**.
 
-Needs Python 3.11 or newer. Double-click `run_website.bat`. The first time, it downloads what it
-needs, then your browser opens http://127.0.0.1:8000.
+### On a phone
 
-To open it on a phone, connect the phone to the same Wi-Fi and run `run_website.bat --network`. Then
-open `http://YOUR-PC-ADDRESS:8000` on the phone. To find the address, run `ipconfig` and look for
-**IPv4 Address**. If Windows Firewall asks, allow access on private networks. Use this only on a
-network you trust, because the connection is not encrypted.
-
-To put it on the internet, see [Publish the website](docs/PUBLISH.md).
+Connect the phone to the same Wi-Fi as the computer. In the `SmartCampusParking` folder, open a
+terminal and run `.\SmartCampusParking.exe --network`. Then open `http://YOUR-PC-ADDRESS:8000` on the
+phone. To find the address, run `ipconfig` and look for **IPv4 Address**. If Windows Firewall asks,
+allow access on private networks. Use this only on a network you trust, because the connection is not
+encrypted.
 
 <img src="docs/images/website-phone.png" alt="The website on a phone" width="260">
+
+### On the internet
+
+The steps above run the website on your own computer. To give it a public address, see
+[Publish the website](docs/PUBLISH.md).
 
 ## Demo accounts
 
@@ -62,15 +64,16 @@ Free spaces are visible on the login screen without an account, so visitors can 
 
 ## Where data is saved
 
-Everything is in one SQLite file: `%LOCALAPPDATA%\SmartCampusParking\parking.db`. The application and
-the website use the same file, so a change in one appears in the other. To start again with fresh
-sample data, close both and delete that file.
+Everything is in one SQLite file: `%LOCALAPPDATA%\SmartCampusParking\parking.db`. To start
+again with fresh sample data, close the website and delete that file.
 
 | Option | Effect |
 | --- | --- |
 | `--database PATH` | Use another database file |
 | `--no-demo` | Do not add sample data. This also leaves out the administrator and guard accounts |
-| `--port NUMBER` | Website only: use another port |
+| `--port NUMBER` | Use this port. Without it, the first free port from 8000 to 8009 is used |
+| `--network` | Let other devices on the network connect |
+| `--no-browser` | Do not open a browser |
 
 ## Run from source
 
@@ -80,32 +83,36 @@ Needs Python 3.11 or newer.
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements-dev.txt
-python -m campus_parking          (the Windows application)
-python -m campus_parking.web      (the website)
+python -m campus_parking.web
 ```
+
+`run_website.bat` does all of this with a double-click.
+
+The same system also has an optional desktop window, built with Qt. It uses the same controllers and
+data. Start it with `python -m campus_parking`.
 
 | Task | Command |
 | --- | --- |
 | Run all tests | `pytest` |
 | Run only the acceptance tests | `pytest tests/test_acceptance.py -v` |
 | Check code style | `ruff check .` |
-| Test, then build the application | `build.bat` |
+| Test, then build the `.exe` | `build.bat` |
 
 ## Project layout
 
 ```
 campus_parking/
   models/         Entities and the rules they protect (the M in MVC)
-  views/          Windows application pages (the V)
-  web/            Website pages (a second V on the same controllers)
+  web/            The website: pages, styles and server (the V)
+  views/          Optional desktop window (a second V on the same controllers)
   controllers/    Connect the views to the services and hold the login session (the C)
   services/       Business operations and role checks
   repositories/   Storage interfaces and their SQLite versions
   application.py  Creates the objects and connects them
-tests/            Acceptance, unit, UI and website tests
+tests/            Acceptance, unit, website and desktop tests
 docs/             Refined design, test plan and publishing guide
-packaging/        Recipe for the Windows application
-release/          The built application
+packaging/        Recipe for the .exe
+release/          The built .exe that opens the website
 wsgi.py           Entry point for web hosts
 ```
 

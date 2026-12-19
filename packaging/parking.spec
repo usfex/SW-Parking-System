@@ -1,30 +1,28 @@
-# PyInstaller recipe for the Windows application. Run build.bat to use it.
+# PyInstaller recipe for SmartCampusParking.exe, which runs the website and opens it in Chrome.
 from pathlib import Path
 
 ROOT = Path(SPECPATH).parent
-ASSETS = ROOT / "campus_parking" / "views" / "assets"
+WEB = ROOT / "campus_parking" / "web"
 
 analysis = Analysis(
-    [str(ROOT / "campus_parking" / "__main__.py")],
+    [str(WEB / "__main__.py")],
     pathex=[str(ROOT)],
-    datas=[(str(ASSETS), "campus_parking/views/assets")],
-    excludes=["tkinter", "PySide6.QtNetwork", "PySide6.QtQml", "PySide6.QtQuick"],
+    datas=[
+        (str(WEB / "templates"), "campus_parking/web/templates"),
+        (str(WEB / "static"), "campus_parking/web/static"),
+    ],
+    excludes=["PySide6", "shiboken6", "tkinter", "PIL", "pytest", "setuptools"],
 )
-
-# Qt parts the application never uses. Leaving them out makes the file much smaller.
-UNUSED = ("opengl32sw", "Qt6Pdf", "Qt6Quick", "Qt6Qml", "Qt6Network", "Qt6VirtualKeyboard")
-analysis.binaries = [b for b in analysis.binaries if not any(name in b[0] for name in UNUSED)]
-analysis.datas = [d for d in analysis.datas if "translations" not in d[0]]
 
 exe = EXE(
     PYZ(analysis.pure),
     analysis.scripts,
     exclude_binaries=True,
     name="SmartCampusParking",
-    icon=str(ASSETS / "app.ico"),
-    console=False,
+    icon=str(ROOT / "campus_parking" / "views" / "assets" / "app.ico"),
+    console=True,  # The window tells the user that the website is running, and stops it when closed.
     upx=False,
 )
 
-# A folder, not a single file. A single file unpacks itself on every start, which takes seconds.
+# A folder, not a single file. A single file unpacks itself on every start, which is slower.
 COLLECT(exe, analysis.binaries, analysis.datas, name="SmartCampusParking", upx=False)

@@ -11,7 +11,7 @@ has one job.
 ```mermaid
 flowchart TD
     W["Website<br/>HTML pages"] -->|user input| C
-    V["Windows application<br/>Qt pages"] -->|user input| C["Controllers<br/>parse input, hold the session"]
+    V["Desktop window (optional)<br/>Qt pages"] -->|user input| C["Controllers<br/>parse input, hold the session"]
     C -->|calls| S["Services<br/>use cases, role checks, transactions"]
     S --> M["Entities<br/>business rules and state changes"]
     S --> I["Repository interfaces"]
@@ -26,8 +26,8 @@ flowchart TD
 - **Entities** protect their own state. For example, only `RegularPermit.approve` can make a pending
   permit active.
 
-There are two sets of views: the Windows application (`views/`) and the website (`web/`). Both use the
-same controllers, so the website needed no new business rules. This is the main benefit of MVC in this
+The website (`web/`) is the main set of views. There is also an optional desktop window (`views/`). Both
+use the same controllers, so the second one needed no new business rules. This is the main benefit of MVC in this
 project.
 
 The website creates a separate `Application`, with its own database connection and session, for each
@@ -209,7 +209,7 @@ classDiagram
 ```mermaid
 sequenceDiagram
     actor Guard as Security guard
-    participant View as GatePage
+    participant View as Gate page
     participant Controller as GateController
     participant Service as GateService
     participant Rules as EntryRule (each)
@@ -284,13 +284,13 @@ These fill gaps in Phases 1 and 2.
 
 | Requirement | Code |
 | --- | --- |
-| FR1, FR2 | `services/accounts.py`, `views/login.py` |
-| FR3 | `services/vehicles.py`, `views/applicant.py` |
-| FR4, FR5, FR7 | `services/permits.py`, `views/applicant.py`, `views/admin.py` |
-| FR6, UC09 | `services/areas.py`, `models/parking.py`, `views/availability.py` |
-| FR8, FR9 | `services/gate.py`, `services/entry_rules.py`, `views/guard.py` |
-| FR10, FR11 | `services/violations.py`, `views/guard.py`, `views/admin.py` |
-| FR12 | `services/records.py`, `views/admin.py` |
+| FR1, FR2 | `services/accounts.py`, `web/server.py` |
+| FR3 | `services/vehicles.py`, `web/pages.py` |
+| FR4, FR5, FR7 | `services/permits.py`, `web/pages.py` |
+| FR6, UC09 | `services/areas.py`, `models/parking.py`, `web/templates/spaces.html` |
+| FR8, FR9 | `services/gate.py`, `services/entry_rules.py`, `web/pages.py` |
+| FR10, FR11 | `services/violations.py`, `web/pages.py` |
+| FR12 | `services/records.py`, `web/pages.py` |
 
 ## 9. Website security
 
